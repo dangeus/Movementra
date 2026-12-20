@@ -43,6 +43,9 @@ Movementra aims to solve these problems through centralized inventory management
 - Companies can register and manage their own workspace.
 - Each company operates independently.
 - Company data must be isolated from other organizations.
+- A user account can be associated with multiple organizations.
+- Each organization maintains its own employee membership and role assignments.
+- Employee access is managed independently within each organization.
 
 ### 4.2 Warehouse Management
 
@@ -64,6 +67,8 @@ Movementra aims to solve these problems through centralized inventory management
 - Inventory changes must be recorded.
 - Negative inventory quantities are not permitted.
 - Employees can view inventory according to their permissions.
+- Inventory must distinguish between available stock and stock reserved for pending operations.
+- Products in transit must not be counted as available stock at either warehouse.
 
 ### 4.5 Warehouse Operations
 
@@ -88,6 +93,11 @@ The system supports four primary operations.
     - Cancelled
 - The receiving warehouse must confirm receipt.
 - Products in transit must be tracked separately.
+- Transfers can only be cancelled before dispatch.
+- Dispatched transfers cannot be cancelled.
+- Dispatched products are removed from available inventory at the source warehouse.
+- The receiving employee must record the actual received quantities.
+- Discrepancies between dispatched and received quantities must be recorded.
 
 **Stocktaking**
 - Allows employees to compare recorded inventory with actual quantities.
@@ -101,6 +111,8 @@ The system supports four primary operations.
 - Employees can be assigned roles.
 - Employees can receive access to specific warehouses.
 - Permissions determine which operations employees can perform.
+- A single user account can have employee memberships in multiple organizations.
+- Roles and permissions are assigned independently within each organization.
 
 ### 4.7 Role-Based Access Control (RBAC)
 
@@ -134,6 +146,16 @@ Each operation records:
 
 Completed operations must not be silently modified or deleted.
 
+Every inventory-changing operation must generate an auditable inventory transaction.
+
+Historical records must preserve:
+- Responsible employee.
+- Timestamp.
+- Quantity changes.
+- Related warehouse operation.
+
+Historical inventory records must not be silently modified or deleted.
+
 ## 5. Business Rules
 
 1. Every warehouse belongs to exactly one company.
@@ -148,6 +170,12 @@ Completed operations must not be silently modified or deleted.
 10. Concurrent operations must not cause incorrect inventory quantities.
 11. Completed operations must preserve their audit history.
 12. Stocktaking adjustments require confirmation.
+13. A user account can belong to multiple organizations.
+14. Employee roles and permissions are managed independently within each organization.
+15. A transfer can only be cancelled before dispatch.
+16. Dispatched products must be tracked as goods in transit until receipt is confirmed.
+17. Actual received quantities must be recorded separately from dispatched quantities.
+18. Discrepancies during transfer receipt must be preserved in the operation history.
 
 ## 6. Non-Functional Requirements
 
@@ -159,6 +187,7 @@ The system must preserve correct inventory quantities during concurrent operatio
 - Company-level data isolation.
 - Password protection.
 - Permission validation on the backend.
+- Organization membership must be verified before granting access to organization data.
 
 ### Reliability
 Critical inventory operations must be atomic and recoverable in case of failure.
@@ -183,9 +212,11 @@ The first version includes:
 - Stock receipt.
 - Stock write-off.
 - Stock transfer with confirmation.
+- Partial transfer receipt and discrepancy tracking.
 - Stocktaking.
 - Operation history.
 - Protection against concurrent inventory modifications.
+- Support for users belonging to multiple organizations.
 
 ## 8. Out of Scope for MVP
 
@@ -208,9 +239,11 @@ The MVP is considered successful when:
 - Employees can work with shared inventory.
 - All four warehouse operations function correctly.
 - Transfers correctly account for products in transit.
+- Partial transfer receipts and quantity discrepancies are correctly recorded.
 - Access restrictions are enforced.
 - Concurrent operations do not corrupt inventory.
 - All inventory changes can be traced through operation history.
+- Users can belong to multiple organizations without cross-organization data access.
 
 ---
 
